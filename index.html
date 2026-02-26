@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Transformation: Human & AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            /* Safe zone margins for projector misalignment */
+            --safe-margin: 15%;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* Slide Container */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: var(--safe-margin);
+            text-align: center;
+            background-color: var(--bg-color);
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: clamp(40px, 8vw, 90px);
+            font-weight: 700;
+            text-transform: lowercase;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            margin: 0;
+        }
+
+        h2.slide-title {
+            font-size: clamp(30px, 6vw, 70px);
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-transform: lowercase;
+            letter-spacing: -1px;
+        }
+        
+        p, li {
+            font-size: clamp(24px, 4vw, 42px);
+            font-weight: 300;
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+
+        ul {
+            list-style: none;
+            width: 100%;
+        }
+
+        li {
+            margin-bottom: 20px;
+        }
+
+        .big-text {
+            font-size: clamp(50px, 10vw, 110px);
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 24px;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            opacity: 0.5;
+            font-weight: 400;
+        }
+
+        .decorative-line {
+            width: 80px;
+            height: 4px;
+            background-color: #fff;
+            margin: 40px auto;
+        }
+
+        /* Improved Matrix Layout for Praise/Blame */
+        .responsibility-matrix {
+            display: flex;
+            flex-direction: column;
+            gap: 60px;
+            width: 100%;
+            max-width: 1200px;
+            text-align: left;
+        }
+
+        .matrix-row {
+            display: grid;
+            grid-template-columns: 250px 1fr 1fr;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .role-label {
+            font-weight: 700;
+            font-size: 32px;
+            text-transform: uppercase;
+            opacity: 0.5;
+            letter-spacing: 2px;
+        }
+
+        .matrix-cell {
+            padding: 30px;
+            border-left: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .matrix-cell .action {
+            font-size: 50px;
+            font-weight: 400;
+            display: block;
+        }
+
+        .matrix-cell .target {
+            font-size: 60px;
+            font-weight: 700;
+            display: block;
+            margin-top: 10px;
+        }
+
+        /* Improved Grid for "AI is not new" */
+        .stat-grid {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 50px;
+        }
+
+        .stat-item {
+            flex: 1;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 50px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+
+        .stat-item .brand {
+            font-size: 54px;
+            font-weight: 400;
+            margin-bottom: 20px;
+        }
+
+        .stat-item .metric {
+            font-size: 22px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0.6;
+            font-weight: 400;
+        }
+
+        /* Navigation Controls */
+        .nav-controls {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .nav-btn svg { width: 24px; height: 24px; fill: white; }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            letter-spacing: 2px;
+            opacity: 0.3;
+            z-index: 50;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: #ffffff;
+            width: 0%;
+            transition: width 0.3s ease;
+            z-index: 200;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Slide 0: Topic -->
+    <div class="slide active">
+        <h2 class="slide-title" style="font-weight: 300; opacity: 0.7;">why most ai transformations fail.</h2>
+        <h1 class="big-text">and what actually works in execution.</h1>
+    </div>
+
+    <!-- Slides 1-5: Personal -->
+    <div class="slide"><h1>sleep well</h1></div>
+    <div class="slide"><h1>eat well</h1></div>
+    <div class="slide"><h1>control anger</h1></div>
+    <div class="slide"><h1>be willing to help</h1></div>
+    <div class="slide"><h1>be comfortable to ask for help</h1></div>
+    
+    <!-- Slide 6: Launch Date -->
+    <div class="slide"><h1>ai launch date?</h1></div>
+
+    <!-- Slide 7: Tools List -->
+    <div class="slide">
+        <ul>
+            <li>mobile phone</li>
+            <li>computer</li>
+            <li>laptop</li>
+            <li>radio</li>
+            <li>electronics</li>
+            <li>cycle</li>
+        </ul>
+    </div>
+
+    <!-- Slides 8-13: Human Decides -->
+    <div class="slide"><h1 class="big-text">humans existed before all of these.</h1></div>
+    <div class="slide"><h2 class="slide-title">give importance to human and nature first.</h2></div>
+    <div class="slide">
+        <p>technology is powerful.</p>
+        <div class="decorative-line"></div>
+        <h1 class="big-text">human decides.</h1>
+    </div>
+    <div class="slide">
+        <p>ai will change the tools.</p>
+        <div class="decorative-line"></div>
+        <h1>not the need for judgment.</h1>
+    </div>
+    <div class="slide">
+        <p>ai gives speed.</p>
+        <div class="decorative-line"></div>
+        <h1>human gives judgment.</h1>
+    </div>
+    <div class="slide">
+        <p>ai gives options.</p>
+        <div class="decorative-line"></div>
+        <h1>human chooses direction.</h1>
+    </div>
+
+    <!-- Slides 14-16: Failure & Matrix -->
+    <div class="slide"><h1>why ai fails</h1></div>
+    <div class="slide"><h1 class="big-text">everyone passes the ball.</h1></div>
+    <div class="slide">
+        <div class="responsibility-matrix">
+            <div class="matrix-row">
+                <div class="role-label">Founders</div>
+                <div class="matrix-cell">
+                    <span class="action">praise &rarr;</span>
+                    <span class="target">ai</span>
+                </div>
+                <div class="matrix-cell">
+                    <span class="action">blame &rarr;</span>
+                    <span class="target">team</span>
+                </div>
+            </div>
+            <div class="matrix-row">
+                <div class="role-label">Team</div>
+                <div class="matrix-cell">
+                    <span class="action">praise &rarr;</span>
+                    <span class="target">self</span>
+                </div>
+                <div class="matrix-cell">
+                    <span class="action">blame &rarr;</span>
+                    <span class="target">ai</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slides 17-21: Responsibility -->
+    <div class="slide"><h1 class="big-text">stop passing the ball.</h1></div>
+    <div class="slide"><h1>you are important.</h1></div>
+    <div class="slide"><h1>start change from you.</h1></div>
+    <div class="slide">
+        <p>ai adoption:</p>
+        <h1 class="big-text">top &rarr; bottom</h1>
+    </div>
+    <div class="slide">
+        <h1>take responsibility</h1>
+        <p>to use ai effectively.</p>
+    </div>
+
+    <!-- Slides 22-25: Approaches -->
+    <div class="slide"><h1>two extreme approaches</h1></div>
+    <div class="slide"><h1 class="big-text">&ldquo;ai will do everything.&rdquo;</h1></div>
+    <div class="slide"><h1 class="big-text">&ldquo;ai can&rsquo;t do anything.&rdquo;</h1></div>
+    <div class="slide">
+        <h2 class="slide-title">ask clearly</h2>
+        <ul>
+            <li>what can ai do?</li>
+            <li>what can ai not do?</li>
+            <li>where does it create value?</li>
+            <li>where does it create risk?</li>
+        </ul>
+    </div>
+
+    <!-- Slides 26-28: Principles -->
+    <div class="slide"><h1>why do we have brakes in a car?</h1></div>
+    <div class="slide"><h1 class="big-text">first principle thinking.</h1></div>
+    <div class="slide">
+        <p>awareness reduces fear.</p>
+        <div class="decorative-line"></div>
+        <h1>awareness increases control.</h1>
+    </div>
+
+    <!-- Slides 29-32: Force Multiplier -->
+    <div class="slide">
+        <h2 class="slide-title">ai is not new.</h2>
+        <div class="stat-grid">
+            <div class="stat-item">
+                <span class="brand">netflix</span>
+                <span class="metric">engagement</span>
+            </div>
+            <div class="stat-item">
+                <span class="brand">youtube</span>
+                <span class="metric">retention</span>
+            </div>
+            <div class="stat-item">
+                <span class="brand">instagram</span>
+                <span class="metric">revenue</span>
+            </div>
+        </div>
+    </div>
+    <div class="slide">
+        <h1>ai is a force multiplier.</h1>
+        <p>it multiplies what you already have.</p>
+    </div>
+    <div class="slide">
+        <p>ai will not take your job.</p>
+        <div class="decorative-line"></div>
+        <h1>the one who uses ai effectively will.</h1>
+    </div>
+    <div class="slide">
+        <p>ai creates power.</p>
+        <h1>making it human-friendly is our job.</h1>
+    </div>
+
+    <!-- Slides 33-36: Commerce & Strategy -->
+    <div class="slide">
+        <h2 class="slide-title">as commerce students:</h2>
+        <p>you decide: problem, metric, investment.</p>
+    </div>
+    <div class="slide">
+        <h2 class="slide-title">ask before using ai</h2>
+        <ul>
+            <li>what problem are we solving?</li>
+            <li>what additional value does ai bring?</li>
+            <li>is it measurable?</li>
+            <li>who owns the outcome?</li>
+        </ul>
+    </div>
+    <div class="slide"><h1>ai is not a fancy label.</h1></div>
+    <div class="slide"><h1>ai without execution discipline will fail.</h1></div>
+
+    <!-- Slide 37: Final -->
+    <div class="slide">
+        <h2 class="slide-title">final message</h2>
+        <p>ai is a tool. ownership is a choice.</p>
+        <div class="decorative-line"></div>
+        <p style="font-weight: 700;">understand. question. decide. execute.</p>
+        <h1 style="margin-top: 30px;">real transformation.</h1>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()" title="Previous (Left Arrow)">
+            <svg viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
+        </button>
+        <button class="nav-btn" onclick="nextSlide()" title="Next (Right Arrow / Space)">
+            <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </button>
+    </div>
+
+    <div class="footer">kathir.ai | +91-9159007007</div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.toggle('active', index === currentSlide);
+            });
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        updateSlide();
+    </script>
+</body>
+</html>
